@@ -2,7 +2,9 @@
 
 Simulador web del secado por atomización y la microencapsulación de jugo de mango (variedad Magdalena river) con maltodextrina y material vegetal pulverizado: toronjil (*Melissa officinalis*), hierbabuena (*Mentha spicata*) o cúrcuma (*Curcuma longa*).
 
-Es la versión web del modelo integrado de partícula única v7.4, escrito originalmente en MATLAB®. Funciona en cualquier navegador, sin instalación, sin servidor y sin conexión a internet.
+Es la versión web del modelo integrado de partícula única v7.4, escrito originalmente en MATLAB®. Funciona en cualquier navegador y no requiere instalación ni servidor.
+
+**Versión en línea:** https://socratesunicordoba.github.io/MicroEncap-Mango/
 
 **Universidad de Córdoba · Montería, Colombia · 2026**
 
@@ -34,11 +36,15 @@ A partir de la formulación y de las condiciones de proceso, el simulador sigue 
 
 ## Uso
 
+**En línea:** abra https://socratesunicordoba.github.io/MicroEncap-Mango/
+
+**Sin conexión, desde una copia local:**
+
 1. Descomprima `MicroEncap_Mango_v1.0.zip`.
 2. Abra la carpeta `MicroEncap_Mango_v1.0` y haga doble clic en `index.html`.
 3. Identifíquese, ajuste los parámetros y pulse **Simular**.
 
-Al actualizar a una versión nueva, reemplace **todos** los archivos a la vez y recargue con **Ctrl + F5**.
+Al actualizar la copia local, reemplace **todos** los archivos a la vez. Si un cambio reciente no se ve, en línea o en local, recargue con **Ctrl + F5**: GitHub Pages puede conservar los archivos en caché durante algunos minutos.
 
 ## Estructura
 
@@ -90,7 +96,7 @@ Resultado actual: **78 de 78 comprobaciones superadas**.
 
 ## Privacidad
 
-Ningún dato sale del navegador. La identificación y el borrador de la evaluación se guardan en el almacenamiento local del propio equipo (`localStorage`).
+Ningún dato sale del navegador, tampoco en la versión en línea: GitHub Pages solo entrega los archivos del simulador. La identificación y el borrador de la evaluación se guardan en el almacenamiento local del propio equipo (`localStorage`).
 
 ## Documentación
 
