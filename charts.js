@@ -1,5 +1,5 @@
 /* ============================================================
- * charts.js — MicroEncap Mango v1.0 — Gráficas en <canvas> sin librerías externas
+ * charts.js — MicroEncap Mango v1.1 — Gráficas en <canvas> sin librerías externas
  * (líneas, mapas de calor y barras horizontales, con tooltip)
  * ============================================================ */
 'use strict';

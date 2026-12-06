@@ -1,5 +1,5 @@
 /* ============================================================
- * evaluacion.js — MicroEncap Mango v1.0
+ * evaluacion.js — MicroEncap Mango v1.1
  * Evaluación de usabilidad del software · ISO/IEC 25010:2011
  * 24 ítems · Escala Likert de 5 puntos
  *
@@ -9,7 +9,7 @@
 'use strict';
 
 const Evaluacion = (() => {
-  const VERSION_SW = '1.0';
+  const VERSION_SW = '1.1';
   const STORAGE_KEY = 'microencap_evaluacion_v1';
 
   const ESCALA = [

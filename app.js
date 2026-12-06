@@ -1,10 +1,10 @@
 /* ============================================================
- * app.js — Interfaz del simulador MicroEncap Mango v1.0
+ * app.js — Interfaz del simulador MicroEncap Mango v1.1
  * ============================================================ */
 'use strict';
 
 (() => {
-  const APP_VERSION = '1.0';
+  const APP_VERSION = '1.1';
   const K0 = Model.K0;
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -158,7 +158,7 @@
       });
       form.appendChild(det);
     });
-    $('#plantSel').addEventListener('change', (e) => { plant = e.target.value; });
+    $('#plantSel').addEventListener('change', (e) => { plant = e.target.value; if (typeof Render !== 'undefined') Render.setPlant(plant); });
     $$('input[data-form]').forEach((i) => i.addEventListener('input', updateSum));
     form.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
   }
@@ -234,6 +234,7 @@
       try {
         last = Model.runSingleCase(cfg, op);
         renderAll();
+        if (typeof Render !== 'undefined') Render.update(last, plant);
         toast(`✓ Simulación completada · ${PLANTS[plant].split(' (')[0]} · T aire ${f1(C(cfg.T_air), 0)} °C · ${f1(last.elapsed, 0)} ms`, 'ok');
       } catch (e) {
         last = null;
@@ -553,6 +554,7 @@
     $$('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
     $$('.panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${name}`));
     Charts.showVisible(); // anima solo lo nuevo de la última simulación
+    if (typeof Render !== 'undefined') Render.setActive(name === 'render');
   }
 
   /* ---------- eventos ---------- */

@@ -1,5 +1,5 @@
 /* ============================================================
- * identificacion.js — MicroEncap Mango v1.0
+ * identificacion.js — MicroEncap Mango v1.1
  * Ventana modal (movible) para que el estudiante se identifique.
  * Los datos se guardan en el navegador y se usan en la evaluación
  * de usabilidad, el reporte y las exportaciones.
@@ -87,7 +87,7 @@ const Identificacion = (() => {
       <form class="id-panel" role="dialog" aria-modal="true" aria-labelledby="idTitle" novalidate autocomplete="off">
         <header class="id-head modal-head" title="Arrastre para mover la ventana">
           <h2 id="idTitle">Identificación del estudiante</h2>
-          <p>MicroEncap Mango v1.0 · Simulador de secado por atomización</p>
+          <p>MicroEncap Mango v1.1 · Simulador de secado por atomización</p>
         </header>
 
         <label class="id-field"><span>Nombre del estudiante</span>

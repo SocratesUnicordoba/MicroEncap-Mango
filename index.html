@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MicroEncap Mango v1.0 — Simulador de secado por atomización — Microencapsulación de jugo de mango</title>
+  <title>MicroEncap Mango v1.1 — Simulador de secado por atomización — Microencapsulación de jugo de mango</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -23,7 +23,7 @@
       <circle cx="29" cy="28" r="1.2" fill="#fff" fill-opacity=".6"/>
     </svg>
     <div>
-      <h1>MicroEncap Mango <span class="ver">v1.0</span></h1>
+      <h1>MicroEncap Mango <span class="ver">v1.1</span></h1>
       <p>Secado por atomización y microencapsulación de jugo de mango (Magdalena river)</p>
       <p class="authors">Autores: Guillermo Segundo Arrázola Paternina Ph. D. · Daniel José Salas Álvarez M. Sc. · Pierre Augusto Peña Salgado M. Sc.</p>
     </div>
@@ -72,6 +72,7 @@
       <button class="tab" data-tab="adim">Adimensionales y aire</button>
       <button class="tab" data-tab="degradacion">Degradación</button>
       <button class="tab" data-tab="mapas">Mapas de operación</button>
+      <button class="tab" data-tab="render">Simulación visual</button>
       <button class="tab" data-tab="acerca">Acerca del modelo</button>
     </nav>
 
@@ -210,6 +211,51 @@
       <div class="empty" id="sweepEmpty">Ejecute el barrido para generar los mapas de rendimiento, retención, Tg y zona segura de procesamiento.</div>
     </section>
 
+    <!-- SIMULACIÓN VISUAL -->
+    <section class="panel" id="tab-render">
+      <p class="lead">Cómo se vería el proceso en la vida real, en movimiento y sincronizado con la última simulación: la línea completa desde el jugo y la maltodextrina hasta el frasco de polvo, la gota representativa vista al microscopio mientras se forma la pared de maltodextrina y el polvo final como aparecería en un microscopio electrónico de barrido. Cambie los parámetros del panel izquierdo y pulse <b>Simular</b> para verlo de nuevo.</p>
+      <div class="rd-kpis">
+        <div><b id="rdkT">–</b><span>Tiempo en la cámara</span></div>
+        <div><b id="rdkTp">–</b><span>Temperatura de la gota</span></div>
+        <div><b id="rdkX">–</b><span>Humedad X (kg/kg b.s.)</span></div>
+        <div><b id="rdkD">–</b><span>Diámetro</span></div>
+        <div><b id="rdkAw">–</b><span>Actividad de agua</span></div>
+        <div><b id="rdkTa">–</b><span>Aire alrededor</span></div>
+        <div><b id="rdkQ">–</b><span>Calor que entra a la gota</span></div>
+        <div><b id="rdkW">–</b><span>Agua evaporada</span></div>
+      </div>
+      <div class="rd-win"><header><span>Línea de microencapsulación por secado por aspersión</span><em>Planta piloto en movimiento</em></header>
+        <div class="rd-scroll"><div class="rd-fig rd-a"><canvas id="rdcA"></canvas></div></div>
+        <div class="rd-legend">
+          <span><i style="background:#f79418"></i>Líquido: jugo + maltodextrina hacia el secador</span>
+          <span><i style="background:#e23428"></i>Aire caliente que seca las gotas</span>
+          <span><i style="background:#2878dc"></i>Aire húmedo con el vapor de agua</span>
+          <span><i style="background:#f6c41e"></i>Polvo seco hacia el ciclón y el frasco</span>
+        </div>
+      </div>
+      <div class="rd-views">
+        <div class="rd-win"><header><span>La gota bajo el microscopio</span><em id="rdphaseTag">Calentamiento</em></header><div class="rd-fig rd-b"><canvas id="rdcB"></canvas></div></div>
+        <div class="rd-win"><header><span>El polvo final al microscopio electrónico</span><em id="rdsemTag">SEM simulado</em></header><div class="rd-fig rd-c"><canvas id="rdcC"></canvas></div></div>
+      </div>
+      <div class="card rd-time">
+        <div class="rd-phases" id="rdphases"></div>
+        <input type="range" id="rdscrub" min="0" max="1000" value="0" aria-label="Instante de la simulación">
+        <p class="rd-now" id="rdnow"></p>
+        <div class="rd-ctl">
+          <button class="btn primary" id="rdplay" type="button">Pausar</button>
+          <label>Velocidad <select id="rdspeed"><option value="0.5">Lenta</option><option value="1" selected>Normal</option><option value="2">Rápida</option></select></label>
+          <button class="btn" id="rdcut" type="button" aria-pressed="false">Ver corte de la partícula</button>
+        </div>
+        <div class="rd-res" id="rdres"></div>
+      </div>
+      <div class="rd-notes">
+        <div><h3>Mientras la superficie está mojada</h3><p>La gota se calienta hasta la temperatura de bulbo húmedo, se ve brillante y translúcida y se encoge mientras evapora a velocidad constante. Se distinguen en suspensión las partículas del material vegetal.</p></div>
+        <div><h3>Cuando aparece la pared</h3><p>Por debajo de la humedad crítica, la maltodextrina se concentra en la superficie y forma una costra vítrea. El diámetro se congela, la superficie se vuelve mate y, como el interior sigue perdiendo agua, la pared se arruga y se abolla.</p></div>
+        <div><h3>Lo que llega al frasco</h3><p>Partículas casi esféricas con hoyuelos y pliegues, algunas huecas o aglomeradas, de color crema amarillento. Así suelen verse en el SEM los polvos de fruta secados con maltodextrina.</p></div>
+      </div>
+      <p class="muted rd-small">Los números (tiempo, temperatura, humedad, diámetro, aw, fases) vienen del modelo v7.4. La forma, el color, las arrugas y la vista del equipo son una reconstrucción ilustrativa del comportamiento típico de la maltodextrina; no son fotografías ni micrografías de este ensayo.</p>
+    </section>
+
     <!-- ACERCA -->
     <section class="panel" id="tab-acerca">
       <div class="card prose">
@@ -259,11 +305,12 @@
 </div>
 
 <footer class="foot">
-  Modelo computacional del secado por atomización y la microencapsulación de jugo de mango con toronjil (<i>Melissa officinalis</i>), hierbabuena (<i>Mentha spicata</i>) y cúrcuma (<i>Curcuma longa</i>) · MicroEncap Mango versión 1.0 (diciembre 2026)
+  Modelo computacional del secado por atomización y la microencapsulación de jugo de mango con toronjil (<i>Melissa officinalis</i>), hierbabuena (<i>Mentha spicata</i>) y cúrcuma (<i>Curcuma longa</i>) · MicroEncap Mango versión 1.1 (diciembre 2026)
 </footer>
 
 <script src="model.js"></script>
 <script src="charts.js"></script>
+<script src="render.js"></script>
 <script src="identificacion.js"></script>
 <script src="app.js"></script>
 <script src="evaluacion.js"></script>

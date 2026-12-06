@@ -1,5 +1,5 @@
 /* ============================================================
- * model.js — MicroEncap Mango v1.0
+ * model.js — MicroEncap Mango v1.1
  * Modelo integrado v7.4 (port a JavaScript del código MATLAB)
  * Simulación del secado por atomización y microencapsulación de jugo
  * de mango (Magdalena river) con material vegetal (toronjil,
