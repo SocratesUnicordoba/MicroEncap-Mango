@@ -475,7 +475,7 @@ function drawB(now, cur) {
     gr = ctx.createRadialGradient(x, y, 0, x, y, b.s); gr.addColorStop(0, rgba(stageColor(cur.X), 0.18)); gr.addColorStop(1, rgba(stageColor(cur.X), 0));
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, b.s, 0, 6.3); ctx.fill();
   }
-  const cx = W * 0.45, cy = H * 0.45, base = Math.min(H * 0.29, W * 0.26) * (p.D0 * 1e6 / 80) ** 0.35;
+  const cx = W * 0.45, cy = H * 0.45, base = Math.min(H * 0.27, W * 0.25) * (p.D0 * 1e6 / 80) ** 0.35;
   const R = base * cur.D / (p.D0 * 1e6), pxum = 2 * base / (p.D0 * 1e6);
   // halo de vapor
   const ev = cur.dm;
@@ -697,7 +697,7 @@ function semParticle(ctx, q, r, wr) {
  * La escena es 1200 × 520: su ancho se limita para que los indicadores,
  * el encabezado, la escena completa y la leyenda quepan en el alto visible
  * bajo la barra superior y las pestañas (que son fijas al desplazarse). */
-let sceneH = -1;
+let sceneH = -1, viewH = -1;
 function fitScene() {
   const fig = A.cv.parentElement, win = fig.closest('.rd-win');
   const kp = document.querySelector('.rd-kpis'), tb = document.querySelector('.topbar'), tabs = document.getElementById('tabs');
@@ -711,6 +711,13 @@ function fitScene() {
   // el lienzo ocupa todo el ancho; su alto es el disponible, sin pasar de la proporción de la escena
   const h = Math.round(Math.min(W * VH / VW, Math.max(avail, Math.min(260, W * VH / VW))));
   if (Math.abs(h - sceneH) > 1) { sceneH = h; fig.classList.add('rd-fitted'); fig.style.height = h + 'px'; }
+  // la gota y el SEM: cada ventana completa (encabezado + lienzo) cabe bajo la barra y las pestañas
+  if (innerWidth > 760) {
+    const fb = B.cv.parentElement, fc = C.cv.parentElement;
+    const hdr = Math.max(fb.closest('.rd-win').offsetHeight - fb.offsetHeight, fc.closest('.rd-win').offsetHeight - fc.offsetHeight);
+    const hv = Math.round(Math.max(280, Math.min(480, innerHeight - (stick(tb) + stick(tabs)) - hdr - 24)));
+    if (Math.abs(hv - viewH) > 1) { viewH = hv; fb.style.height = fc.style.height = hv + 'px'; }
+  } else if (viewH !== -1) { viewH = -1; B.cv.parentElement.style.height = C.cv.parentElement.style.height = ''; }
 }
 
 /* ---------------- bucle ---------------- */
