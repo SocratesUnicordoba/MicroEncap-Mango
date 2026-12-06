@@ -270,7 +270,7 @@ function drawA(dt, now, cur) {
   let gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2a241d'); gr.addColorStop(0.86, '#1a1612'); gr.addColorStop(0.86, '#24201b'); gr.addColorStop(1, '#100d0a');
   ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
   ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s);
-  gr = ctx.createRadialGradient(600, 230, 20, 600, 230, 640); gr.addColorStop(0, 'rgba(255,175,80,.13)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
+  gr = ctx.createRadialGradient(600, 230, 20, 600, 230, 640); gr.addColorStop(0, 'rgba(255,175,80,.13)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(-ox / s, -oy / s, W / s, H / s);
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(600, 470, 560, 10, 0, 0, 6.3); ctx.fill();
   if (dt > 0) { spawnAcc += dt * 140; const k = spawnAcc | 0; spawnAcc -= k; spawn(k); for (const q of parts) q.age += dt; }
   const fill = (collected % 6000) / 6000; // el colector y el frasco se llenan y se vacían en ciclo
@@ -408,16 +408,16 @@ function drawA(dt, now, cur) {
   ctx.restore();
 
   /* --- rótulos (tamaño fijo en pantalla) --- */
-  const small = s < 0.62, Ls = (t, x, y, al, c) => { const [X, Y] = P2(x, y); label(ctx, t, X, Y, al, c); };
+  const tight = s < 0.8, small = s < 0.62, Ls = (t, x, y, al, c) => { const [X, Y] = P2(x, y); label(ctx, t, X, Y, al, c); };
   Ls(small ? 'Jugo' : 'Jugo de mango', 71, 230, 'center');
   if (!(Y && isFinite(Y.out))) Ls('Maltodextrina', 200, 58, 'center');
-  Ls(small ? 'Mezcla' : 'Mezcla y homogeneización', 270, 494, 'center');
-  Ls(small ? 'Bomba' : 'Bomba de alimentación', 408, 512, 'center');
+  Ls(tight ? 'Mezcla' : 'Mezcla y homogeneización', 270, 494, 'center');
+  Ls(tight ? 'Bomba' : 'Bomba de alimentación', 408, 512, 'center');
   Ls(small ? `Aire ${nf(S.p.T_air - K0, 0)} °C` : `Aire caliente ${nf(S.p.T_air - K0, 0)} °C`, 768, small ? 62 : 40, 'left', '#ff9a8a');
-  Ls(small ? '22 000 rpm' : 'Atomizador rotatorio · 22 000 rpm', 600, 494, 'center');
-  Ls(small ? 'Ciclón' : 'Separador ciclónico', 846, 494, 'center');
+  Ls(small ? '22 000 rpm' : tight ? 'Atomizador · 22 000 rpm' : 'Atomizador rotatorio · 22 000 rpm', 600, 494, 'center');
+  Ls(tight ? 'Ciclón' : 'Separador ciclónico', 846, 494, 'center');
   Ls(small ? 'Aire húmedo' : 'Aire húmedo (vapor de agua)', 846, 12, 'center', '#9cc8ff');
-  Ls(small ? 'Polvo' : 'Polvo microencapsulado', 1032, 494, 'center');
+  Ls(tight ? 'Polvo' : 'Polvo microencapsulado', 1032, 494, 'center');
   if (Y && isFinite(Y.out)) {
     const Bd = (lines, x, y) => { const [X, Yy] = P2(x, y); badge(ctx, lines, X, Yy, small); };
     Bd(['Jugo', fmtM(Y.jugo)], 71, 335);
@@ -693,6 +693,26 @@ function semParticle(ctx, q, r, wr) {
   ctx.strokeStyle = 'rgba(245,245,245,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, R * 0.98, 3.3, 5.2); ctx.stroke();
 }
 
+/* ---------------- la línea de proceso cabe en la ventana ----------------
+ * La escena es 1200 × 520: su ancho se limita para que los indicadores,
+ * el encabezado, la escena completa y la leyenda quepan en el alto visible
+ * bajo la barra superior y las pestañas (que son fijas al desplazarse). */
+let sceneH = -1;
+function fitScene() {
+  const fig = A.cv.parentElement, win = fig.closest('.rd-win');
+  const kp = document.querySelector('.rd-kpis'), tb = document.querySelector('.topbar'), tabs = document.getElementById('tabs');
+  const W = fig.clientWidth; if (!W) return;
+  const stick = (el) => (el && getComputedStyle(el).position === 'sticky' ? el.offsetHeight : 0);
+  // la mayor de: lo que ocupa lo fijo al desplazarse, o dónde quedan los indicadores al abrir la pestaña
+  const kpTop = kp ? kp.getBoundingClientRect().top + scrollY : 0;
+  const top = Math.min(Math.max(stick(tb) + stick(tabs), kpTop), innerHeight * 0.45);
+  const chrome = win.offsetHeight - fig.offsetHeight;
+  const avail = innerHeight - top - (kp ? kp.offsetHeight + 10 : 0) - chrome - 10;
+  // el lienzo ocupa todo el ancho; su alto es el disponible, sin pasar de la proporción de la escena
+  const h = Math.round(Math.min(W * VH / VW, Math.max(avail, Math.min(260, W * VH / VW))));
+  if (Math.abs(h - sceneH) > 1) { sceneH = h; fig.classList.add('rd-fitted'); fig.style.height = h + 'px'; }
+}
+
 /* ---------------- bucle ---------------- */
 let prog = 0, hold = 0, playing = true, last = performance.now(), simT = 0;
 const DUR = 14, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -716,7 +736,7 @@ function frame(t) {
     if (prog < 1) prog = Math.min(1, prog + dt * sp / DUR); else { hold += dt; if (hold > 3) { hold = 0; prog = 0; } }
     $('scrub').value = Math.round(prog * 1000);
   }
-  fit(A); fit(B); fit(C);
+  fitScene(); fit(A); fit(B); fit(C);
   if (S) {
     simT += playing || !reduce ? dt : 0;
     const cur = at(prog * S.tau);

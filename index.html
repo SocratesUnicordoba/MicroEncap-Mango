@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MicroEncap Mango v1.1 — Simulador de secado por atomización — Microencapsulación de jugo de mango</title>
-  <link rel="stylesheet" href="styles.css?v=1.1.3">
+  <link rel="stylesheet" href="styles.css?v=1.1.5">
 </head>
 <body>
 
@@ -213,25 +213,24 @@
 
     <!-- SIMULACIÓN VISUAL -->
     <section class="panel" id="tab-render">
-      <p class="lead">Cómo se vería el proceso en la vida real, en movimiento y sincronizado con la última simulación: la línea completa desde el jugo y la maltodextrina hasta el frasco de polvo, la gota representativa vista al microscopio mientras se forma la pared de maltodextrina y el polvo final como aparecería en un microscopio electrónico de barrido. Cambie los parámetros del panel izquierdo y pulse <b>Simular</b> para verlo de nuevo.</p>
       <div class="rd-kpis">
-        <div><b id="rdkT">–</b><span>Tiempo en la cámara</span></div>
-        <div><b id="rdkTp">–</b><span>Temperatura de la gota</span></div>
-        <div><b id="rdkX">–</b><span>Humedad X (kg/kg b.s.)</span></div>
-        <div><b id="rdkD">–</b><span>Diámetro</span></div>
-        <div><b id="rdkAw">–</b><span>Actividad de agua</span></div>
-        <div><b id="rdkTa">–</b><span>Aire alrededor</span></div>
-        <div><b id="rdkQ">–</b><span>Calor que entra a la gota</span></div>
-        <div><b id="rdkW">–</b><span>Agua evaporada</span></div>
+        <div title="Tiempo que lleva la gota en la cámara"><span>Tiempo</span><b id="rdkT">–</b></div>
+        <div title="Temperatura de la gota"><span>T gota</span><b id="rdkTp">–</b></div>
+        <div title="Humedad X en base seca (kg agua/kg sólidos)"><span>Humedad X</span><b id="rdkX">–</b></div>
+        <div title="Diámetro de la gota"><span>Diámetro</span><b id="rdkD">–</b></div>
+        <div title="Actividad de agua"><span>aw</span><b id="rdkAw">–</b></div>
+        <div title="Temperatura del aire alrededor de la gota"><span>T aire</span><b id="rdkTa">–</b></div>
+        <div title="Calor que entra a la gota"><span>Calor entrante</span><b id="rdkQ">–</b></div>
+        <div title="Porcentaje del agua inicial ya evaporada"><span>Agua evaporada</span><b id="rdkW">–</b></div>
       </div>
-      <div class="rd-win"><header><span>Línea de microencapsulación por secado por aspersión</span><em>Planta piloto en movimiento</em></header>
-        <div class="rd-scroll"><div class="rd-fig rd-a"><canvas id="rdcA"></canvas></div></div>
-        <div class="rd-legend">
-          <span><i style="background:#f79418"></i>Líquido: jugo + maltodextrina hacia el secador</span>
-          <span><i style="background:#e23428"></i>Aire caliente que seca las gotas</span>
-          <span><i style="background:#2878dc"></i>Aire húmedo con el vapor de agua</span>
-          <span><i style="background:#f6c41e"></i>Polvo seco hacia el ciclón y el frasco</span>
-        </div>
+      <div class="rd-win rd-winA"><header><span>Línea de microencapsulación por secado por aspersión</span>
+        <div class="rd-legend" title="Planta piloto en movimiento">
+          <span><i style="background:#f79418"></i>Líquido</span>
+          <span><i style="background:#e23428"></i>Aire caliente</span>
+          <span><i style="background:#2878dc"></i>Aire húmedo</span>
+          <span><i style="background:#f6c41e"></i>Polvo seco</span>
+        </div></header>
+        <div class="rd-scroll"><div class="rd-fig rd-a"><canvas id="rdcA" aria-label="Línea de proceso: el líquido (naranja) va del tanque de mezcla al atomizador, el aire caliente (rojo) seca las gotas, el aire húmedo (azul) sale por el ciclón y el polvo seco (amarillo) llega al frasco"></canvas></div></div>
       </div>
       <div class="rd-views">
         <div class="rd-win"><header><span>La gota bajo el microscopio</span><em id="rdphaseTag">Calentamiento</em></header><div class="rd-fig rd-b"><canvas id="rdcB"></canvas></div></div>
@@ -273,6 +272,7 @@
         </div>
         <p class="muted rd-small" id="rdyNote"></p>
       </div>
+      <p class="lead rd-lead">Cómo se vería el proceso en la vida real, en movimiento y sincronizado con la última simulación: la línea completa desde el jugo y la maltodextrina hasta el frasco de polvo, la gota representativa vista al microscopio mientras se forma la pared de maltodextrina y el polvo final como aparecería en un microscopio electrónico de barrido. Cambie los parámetros del panel izquierdo y pulse <b>Simular</b> para verlo de nuevo.</p>
       <div class="rd-notes">
         <div><h3>Mientras la superficie está mojada</h3><p>La gota se calienta hasta la temperatura de bulbo húmedo, se ve brillante y translúcida y se encoge mientras evapora a velocidad constante. Se distinguen en suspensión las partículas del material vegetal.</p></div>
         <div><h3>Cuando aparece la pared</h3><p>Por debajo de la humedad crítica, la maltodextrina se concentra en la superficie y forma una costra vítrea. El diámetro se congela, la superficie se vuelve mate y, como el interior sigue perdiendo agua, la pared se arruga y se abolla.</p></div>
@@ -333,11 +333,11 @@
   Modelo computacional del secado por atomización y la microencapsulación de jugo de mango con toronjil (<i>Melissa officinalis</i>), hierbabuena (<i>Mentha spicata</i>) y cúrcuma (<i>Curcuma longa</i>) · MicroEncap Mango versión 1.1 (diciembre 2026)
 </footer>
 
-<script src="model.js?v=1.1.3"></script>
-<script src="charts.js?v=1.1.3"></script>
-<script src="render.js?v=1.1.3"></script>
-<script src="identificacion.js?v=1.1.3"></script>
-<script src="app.js?v=1.1.3"></script>
-<script src="evaluacion.js?v=1.1.3"></script>
+<script src="model.js?v=1.1.5"></script>
+<script src="charts.js?v=1.1.5"></script>
+<script src="render.js?v=1.1.5"></script>
+<script src="identificacion.js?v=1.1.5"></script>
+<script src="app.js?v=1.1.5"></script>
+<script src="evaluacion.js?v=1.1.5"></script>
 </body>
 </html>
