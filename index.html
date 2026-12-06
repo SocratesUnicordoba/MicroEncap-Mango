@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MicroEncap Mango v1.0 — Simulador de secado por atomización — Microencapsulación de jugo de mango</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f6b443"/><stop offset="1" stop-color="#e0631f"/>
+        </linearGradient>
+      </defs>
+      <path d="M24 4c7 9 14 16 14 25a14 14 0 0 1-28 0C10 20 17 13 24 4z" fill="url(#lg)"/>
+      <path d="M24 9c2 6 9 12 9 20" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="18" cy="31" r="2.2" fill="#fff" fill-opacity=".8"/>
+      <circle cx="25" cy="36" r="1.6" fill="#fff" fill-opacity=".7"/>
+      <circle cx="29" cy="28" r="1.2" fill="#fff" fill-opacity=".6"/>
+    </svg>
+    <div>
+      <h1>MicroEncap Mango <span class="ver">v1.0</span></h1>
+      <p>Secado por atomización y microencapsulación de jugo de mango (Magdalena river)</p>
+      <p class="authors">Autores: Guillermo Segundo Arrázola Paternina Ph. D. · Daniel José Salas Álvarez M. Sc. · Pierre Augusto Peña Salgado M. Sc.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnToggleSidebar" class="btn ghost only-mobile" type="button">⚙ Parámetros</button>
+    <button id="btnStudent" class="student-chip anon" type="button"></button>
+    <button id="btnEval" class="btn ghost" type="button" title="Evaluación de usabilidad ISO/IEC 25010">★ Evaluar software</button>
+    <button id="btnReset" class="btn ghost" type="button" title="Volver a la receta y condiciones reales del documento">↺ Restablecer</button>
+    <button id="btnRun" class="btn primary" type="button">▶ Simular</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- =================== PARÁMETROS =================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <button id="btnCloseSidebar" class="btn small only-mobile sb-close" type="button" aria-label="Cerrar parámetros">✕</button>
+      <h2>Parámetros de entrada</h2>
+      <p>Valores por defecto: receta y condiciones reales (VIBRASEC, 170 °C, 22 000 rpm).</p>
+    </div>
+    <form id="paramForm" autocomplete="off" onsubmit="return false"></form>
+    <div class="sidebar-foot">
+      <button id="btnRun2" class="btn primary block" type="button">▶ Simular</button>
+    </div>
+  </aside>
+
+  <!-- =================== RESULTADOS =================== -->
+  <main class="content">
+    <div class="anim-ctrl">
+      <label for="animSpeed">Animación de gráficas</label>
+      <select id="animSpeed">
+        <option value="4500">Muy lenta (4,5 s)</option>
+        <option value="2500" selected>Cámara lenta (2,5 s)</option>
+        <option value="1200">Normal (1,2 s)</option>
+        <option value="500">Rápida (0,5 s)</option>
+        <option value="0">Sin animación</option>
+      </select>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-tab="resumen">Resumen</button>
+      <button class="tab" data-tab="gota">Evolución de la gota</button>
+      <button class="tab" data-tab="cinetica">Cinética</button>
+      <button class="tab" data-tab="isoterma">Isoterma y Tg</button>
+      <button class="tab" data-tab="balance">Balance</button>
+      <button class="tab" data-tab="adim">Adimensionales y aire</button>
+      <button class="tab" data-tab="degradacion">Degradación</button>
+      <button class="tab" data-tab="mapas">Mapas de operación</button>
+      <button class="tab" data-tab="acerca">Acerca del modelo</button>
+    </nav>
+
+    <!-- RESUMEN -->
+    <section class="panel active" id="tab-resumen">
+      <div class="case-bar" id="caseBar">Ejecutando simulación…</div>
+      <div id="alerts"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="badges" id="badges"></div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Formulación de la alimentación</h3>
+          <table class="tbl" id="tblForm"></table>
+        </div>
+        <div class="card">
+          <h3>Balance de materia (1 h)</h3>
+          <table class="tbl" id="tblBalanceMini"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Reporte completo</h3>
+          <div class="btn-row">
+            <button class="btn small" id="btnCopy" type="button">Copiar</button>
+            <button class="btn small" id="btnTxt" type="button">Descargar .txt</button>
+            <button class="btn small" id="btnCsv" type="button">Datos de la gota .csv</button>
+            <button class="btn small" id="btnPrint" type="button">Imprimir</button>
+          </div>
+        </div>
+        <pre class="report" id="report"></pre>
+      </div>
+    </section>
+
+    <!-- EVOLUCIÓN DE LA GOTA -->
+    <section class="panel" id="tab-gota">
+      <p class="lead">Historia de la gota representativa dentro de la cámara: humedad, temperatura, diámetro y actividad de agua frente al tiempo. Pase el cursor sobre las curvas para leer los valores.</p>
+      <div class="grid2">
+        <div class="chart"><canvas id="cX"></canvas></div>
+        <div class="chart"><canvas id="cT"></canvas></div>
+        <div class="chart"><canvas id="cD"></canvas></div>
+        <div class="chart"><canvas id="cAw"></canvas></div>
+      </div>
+    </section>
+
+    <!-- CINÉTICA -->
+    <section class="panel" id="tab-cinetica">
+      <p class="lead">Velocidad de secado frente a la humedad (periodo constante y decreciente), tasa de evaporación y velocidad de calentamiento de la partícula.</p>
+      <div class="grid3">
+        <div class="chart"><canvas id="cRate"></canvas></div>
+        <div class="chart"><canvas id="cEvap"></canvas></div>
+        <div class="chart"><canvas id="cdT"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ISOTERMA Y TG -->
+    <section class="panel" id="tab-isoterma">
+      <p class="lead">Isoterma GAB usada en la superficie de la gota y curva de transición vítrea (Gordon–Taylor) con los criterios de estabilidad en almacenamiento.</p>
+      <div class="grid2">
+        <div class="chart tall"><canvas id="cIso"></canvas></div>
+        <div class="chart tall"><canvas id="cGT"></canvas></div>
+      </div>
+    </section>
+
+    <!-- BALANCE -->
+    <section class="panel" id="tab-balance">
+      <p class="lead">Balance de materia a escala de proceso para una hora de operación: agua evaporada, pérdidas en pared y ciclón, y polvo colectado.</p>
+      <div class="grid2 wide-left">
+        <div class="chart tall"><canvas id="cBal"></canvas></div>
+        <div class="card">
+          <h3>Detalle</h3>
+          <table class="tbl" id="tblBalance"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIMENSIONALES -->
+    <section class="panel" id="tab-adim">
+      <p class="lead">Números de Reynolds, Sherwood y Nusselt (Ranz–Marshall) a lo largo de la trayectoria, y perfil de temperatura del aire (zona caliente + enfriamiento).</p>
+      <div class="grid2">
+        <div class="chart"><canvas id="cRe"></canvas></div>
+        <div class="chart"><canvas id="cShNu"></canvas></div>
+      </div>
+      <div class="chart"><canvas id="cAir"></canvas></div>
+    </section>
+
+    <!-- DEGRADACIÓN -->
+    <section class="panel" id="tab-degradacion">
+      <p class="lead">Retención de compuestos termolábiles (cinética de Arrhenius dependiente de la humedad) y perfil térmico que la determina.</p>
+      <div class="grid2">
+        <div class="chart tall"><canvas id="cRet"></canvas></div>
+        <div class="chart tall"><canvas id="cThermal"></canvas></div>
+      </div>
+    </section>
+
+    <!-- MAPAS DE OPERACIÓN -->
+    <section class="panel" id="tab-mapas">
+      <div class="card sweep-ctrl">
+        <h3>Barrido maltodextrina × temperatura del aire</h3>
+        <p class="muted">Usa el resto de parámetros del panel izquierdo. El jugo absorbe la diferencia para que la receta siga sumando 100 %.</p>
+        <div class="sweep-grid">
+          <label class="field"><span class="lbl">Maltodextrina mínima</span>
+            <span class="inp"><input type="number" id="swMin" value="10" step="0.5"><span class="unit">%</span></span></label>
+          <label class="field"><span class="lbl">Maltodextrina máxima</span>
+            <span class="inp"><input type="number" id="swMax" value="25" step="0.5"><span class="unit">%</span></span></label>
+          <label class="field"><span class="lbl">N.º de niveles</span>
+            <span class="inp"><input type="number" id="swN" value="7" min="2" max="25" step="1"></span></label>
+          <label class="field"><span class="lbl">Temperaturas del aire</span>
+            <span class="inp"><input type="text" id="swT" value="150, 170, 190, 210"><span class="unit">°C</span></span></label>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="btnSweep" type="button">▦ Ejecutar barrido</button>
+          <button class="btn small" id="btnSweepCsv" type="button" disabled>Descargar tabla .csv</button>
+          <div class="progress" id="swProg" hidden><div class="bar" id="swBar"></div><span id="swTxt"></span></div>
+        </div>
+      </div>
+
+      <div id="sweepOut" hidden>
+        <div class="grid2">
+          <div class="chart"><canvas id="hZone"></canvas></div>
+          <div class="chart"><canvas id="hPowder"></canvas></div>
+          <div class="chart"><canvas id="hYield"></canvas></div>
+          <div class="chart"><canvas id="hTg"></canvas></div>
+          <div class="chart"><canvas id="hRetAA"></canvas></div>
+          <div class="chart"><canvas id="hRetEO"></canvas></div>
+          <div class="chart"><canvas id="hTp"></canvas></div>
+          <div class="chart"><canvas id="hTau"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Tabla del barrido</h3>
+          <div class="table-wrap"><table class="tbl dense" id="tblSweep"></table></div>
+          <p class="muted small" id="sweepNote"></p>
+        </div>
+      </div>
+      <div class="empty" id="sweepEmpty">Ejecute el barrido para generar los mapas de rendimiento, retención, Tg y zona segura de procesamiento.</div>
+    </section>
+
+    <!-- ACERCA -->
+    <section class="panel" id="tab-acerca">
+      <div class="card prose">
+        <h3>Objetivo</h3>
+        <p>Simular el secado por atomización de una gota de la mezcla de alimentación (jugo de mango variedad Magdalena river a 5 °Brix, maltodextrina y material vegetal pulverizado de toronjil, hierbabuena o cúrcuma) para predecir su evolución térmica e hídrica dentro de la cámara de secado. El modelo relaciona las condiciones de operación (temperatura del aire, tamaño de gota y composición de la alimentación) con las propiedades del polvo: humedad final, estabilidad física, retención de compuestos termolábiles y rendimiento. Así ayuda a elegir las condiciones de proceso antes de la experimentación.</p>
+
+        <h3>Descripción del modelo</h3>
+        <ul>
+          <li><b>Balances acoplados</b> de masa de agua y energía de la partícula. En MATLAB se integran con <code>ode15s</code>; aquí, con un integrador adaptativo Dormand–Prince 5(4) que detecta cuándo X alcanza X<sub>target</sub>.</li>
+          <li><b>Transferencia externa</b> de masa y calor con las correlaciones de <b>Ranz–Marshall</b>, propiedades del aire a temperatura de película y corrección de Spalding por <i>blowing</i>.</li>
+          <li><b>Actividad de agua</b> superficial con la isoterma <b>GAB</b> y resistencia interna a la difusión una vez formada la costra (X &lt; X<sub>cr</sub>).</li>
+          <li><b>Transición vítrea</b>: Tg seca por la ecuación de <b>Fox</b> y efecto plastificante del agua por <b>Gordon–Taylor</b>.</li>
+          <li><b>Degradación</b> de aceite esencial y vitamina C con cinética tipo <b>Arrhenius</b> modulada por la humedad.</li>
+          <li><b>Balance de proceso</b>: pérdidas en pared (según el margen de pegajosidad Tp − Tg) y en el ciclón.</li>
+        </ul>
+
+        <h3>Aplicaciones</h3>
+        <ul>
+          <li><b>Selección de condiciones de operación:</b> combinaciones de temperatura y maltodextrina que dan un polvo con baja humedad y Tg suficiente.</li>
+          <li><b>Tiempo de residencia:</b> cuánto necesita la gota para llegar a la humedad objetivo.</li>
+          <li><b>Protección de compuestos termolábiles:</b> efecto del historial térmico sobre los activos.</li>
+          <li><b>Prevención de pegajosidad:</b> el margen Tp − Tg anticipa el riesgo de adherencia en la pared.</li>
+          <li><b>Formulación y almacenamiento:</b> relación entre el agente encapsulante, la Tg y la estabilidad a la aw de almacenamiento.</li>
+          <li><b>Diseño experimental y escalado:</b> priorizar las corridas más informativas.</li>
+        </ul>
+
+        <h3>Alcance y limitaciones</h3>
+        <p>Es un modelo de partícula única (enfoque lagrangiano) con parámetros que requieren calibración experimental. El aire se trata a la temperatura de entrada durante la zona caliente, sin humidificación a lo largo de la cámara. Por eso <b>sobreestima la temperatura de la partícula</b>: los resultados de retención, pegajosidad y rendimiento deben leerse como <b>indicadores relativos entre escenarios</b>, no como predicciones absolutas. Incorporar la temperatura de salida, el flujo de aire y el caudal de alimentación medidos, junto con la humedad, la aw y el rendimiento de los polvos, permite cerrar el balance de energía del aire y validar el modelo.</p>
+        <p class="muted">Los parámetros marcados como <span class="tag pend">PENDIENTE</span> o <span class="tag rev">REVISAR</span> en el panel izquierdo conservan las advertencias del código original. En esta versión las propiedades del material vegetal son iguales para toronjil, hierbabuena y cúrcuma; la selección solo identifica el ensayo hasta que se calibren sus propiedades.</p>
+
+        <h3>Glosario</h3>
+        <table class="tbl">
+          <tr><td><b>X</b></td><td>Humedad en base seca (kg agua / kg sólido)</td></tr>
+          <tr><td><b>xs</b></td><td>Fracción másica de sólidos en la alimentación</td></tr>
+          <tr><td><b>Tg</b></td><td>Temperatura de transición vítrea</td></tr>
+          <tr><td><b>Tp</b></td><td>Temperatura de la partícula</td></tr>
+          <tr><td><b>aw</b></td><td>Actividad de agua (0–1)</td></tr>
+          <tr><td><b>EO / AA</b></td><td>Aceite esencial / ácido ascórbico (vitamina C)</td></tr>
+          <tr><td><b>EE</b></td><td>Eficiencia de encapsulación</td></tr>
+          <tr><td><b>D0</b></td><td>Diámetro inicial de la gota</td></tr>
+          <tr><td><b>X<sub>cr</sub></b></td><td>Humedad crítica (fin del periodo de velocidad constante)</td></tr>
+          <tr><td><b>b.s. / b.h.</b></td><td>Base seca / base húmeda</td></tr>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+  Modelo computacional del secado por atomización y la microencapsulación de jugo de mango con toronjil (<i>Melissa officinalis</i>), hierbabuena (<i>Mentha spicata</i>) y cúrcuma (<i>Curcuma longa</i>) · MicroEncap Mango versión 1.0 (diciembre 2026)
+</footer>
+
+<script src="model.js"></script>
+<script src="charts.js"></script>
+<script src="identificacion.js"></script>
+<script src="app.js"></script>
+<script src="evaluacion.js"></script>
+</body>
+</html>
