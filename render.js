@@ -42,7 +42,7 @@ function update(r, plantName) {
   ];
   let dmMax = 0; for (const v of res.dmdt) dmMax = Math.max(dmMax, Math.abs(v));
   const c = p.comp, jf = (c.x_sugar + c.x_mango + c.x_ascorbic + c.x_citric + c.x_pectin);
-  S = { res, p, pw: r.powder, tau, phases, dmMax, jf, pf: c.x_plant, X0: res.X[0] };
+  S = { res, p, op: r.op || {}, pw: r.powder, tau, phases, dmMax, jf, pf: c.x_plant, X0: res.X[0] };
   // Energía y agua de la gota, con las mismas ecuaciones del modelo (drying_model):
   // Q = h·A·(Ta − Tp), h = Nu·k/D (k del aire a temperatura de película), evaporación = ṁ·λ
   const Qin = [], Qev = [];
@@ -55,7 +55,7 @@ function update(r, plantName) {
   S.Qtot = 0; S.Qevtot = 0;
   for (let i = 1; i < n; i++) { const dt = res.t[i] - res.t[i - 1]; S.Qtot += dt * (Qin[i] + Qin[i - 1]) / 2; S.Qevtot += dt * (Qev[i] + Qev[i - 1]) / 2; }
   setColors();
-  drawPhases(); writeResults(); buildSEM();
+  drawPhases(); writeResults(); writeYield(); buildSEM();
   prog = reduce ? 1 : 0; hold = 0; collected = 0; wallDep = 0;
   if (active) setPlay(!reduce);
 }
@@ -98,6 +98,63 @@ function writeResults() {
   ].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('');
 }
 
+/* ---------------- rendimiento teórico del lote ----------------
+ * Escala a la cantidad que escribe el usuario el balance de materia
+ * de Model (powderProps): por cada kg de mezcla entran xs kg de sólidos;
+ * una fracción loss_wall se queda en la pared, (1 − eta_ciclón) del resto
+ * escapa con el aire y lo recogido sale con humedad X_fin (b.s.).
+ * Las corrientes perdidas salen con la misma humedad X_fin, así que
+ * agua evaporada + pared + escape + polvo = mezcla (cierre exacto). */
+let Y = null;
+const fmtM = (kg) => {
+  if (!isFinite(kg)) return '–';
+  const a = Math.abs(kg);
+  if (a >= 1000) return nf(kg / 1000, 2) + ' t';
+  if (a >= 1) return nf(kg, a >= 100 ? 1 : 2) + ' kg';
+  return nf(kg * 1000, a * 1000 >= 100 ? 0 : 1) + ' g';
+};
+function writeYield() {
+  if (!S) return;
+  const pw = S.pw, p = S.p, c = p.comp, F = pw.mdot_feed;
+  const qv = parseFloat(String($('qty').value).replace(',', '.')), unit = $('unit').value;
+  const ok = isFinite(qv) && qv > 0;
+  const kg = !ok ? NaN : unit === 'g' ? qv / 1000 : unit === 'L' ? qv * p.rho_feed / 1000 : qv;
+  // fracciones por kg de mezcla
+  const X = pw.X_fin, xs = c.xs;
+  const fWall = pw.m_loss_wall / F * (1 + X), fEsc = pw.m_escape_cyclone / F * (1 + X);
+  const fDry = pw.m_dry_collected / F, fHum = pw.m_agua_polvo / F, fPolvo = pw.m_polvo_final / F;
+  const fEvap = pw.m_agua_evap / F;
+  Y = { in: kg, out: kg * fPolvo, sol: kg * xs, jugo: kg * c.w_juice, md: kg * c.w_md, pct: 100 * pw.yield_solids };
+  $('yIn').textContent = fmtM(kg);
+  $('yInS').textContent = ok ? `${fmtM(kg * xs)} de sólidos · ${fmtM(kg * c.w_agua)} de agua` : 'Escriba una cantidad mayor que cero';
+  $('yOut').textContent = fmtM(kg * fPolvo);
+  $('yOutS').textContent = ok ? `${fmtM(kg * fDry)} de sólidos secos · humedad ${nf(100 * pw.hum_res, 1)} %` : '';
+  $('yPct').textContent = nf(100 * pw.yield_solids, 1) + ' %';
+  $('yPctF').textContent = nf(100 * fPolvo, 1) + ' %';
+  const segs = [
+    ['Agua evaporada', fEvap, '#7fb2e5'],
+    ['Pegado en la pared de la cámara', fWall, '#c0703a'],
+    ['Escapa del ciclón con el aire', fEsc, '#9a9188'],
+    ['Polvo recogido', fPolvo, rgba(S.powder, 1)]
+  ];
+  $('ybar').innerHTML = segs.map(([n, f, col]) => `<div style="flex-grow:${f};background:${col}" title="${n}: ${nf(100 * f, 1)} %"><span>${100 * f >= 6 ? nf(100 * f, 1) + ' %' : ''}</span></div>`).join('');
+  $('ybar').setAttribute('aria-label', 'Reparto de la mezcla: ' + segs.map(([n, f]) => `${n} ${nf(100 * f, 1)} %`).join(', '));
+  const row = (n, f, col, strong) => `<tr${strong ? ' class="rd-ytot"' : ''}><td>${col ? `<i style="background:${col}"></i>` : ''}${n}</td><td class="num">${fmtM(kg * f)}</td><td class="num">${nf(100 * f, 1)} %</td></tr>`;
+  $('yOutT').innerHTML = '<thead><tr><th>Corriente</th><th class="num">Masa</th><th class="num">% de la mezcla</th></tr></thead><tbody>'
+    + segs.map(([n, f, col]) => row(n, f, col)).join('')
+    + row('&nbsp;&nbsp;de ello, sólidos secos', fDry) + row('&nbsp;&nbsp;de ello, humedad residual', fHum)
+    + row('Total', fEvap + fWall + fEsc + fPolvo, null, true) + '</tbody>';
+  const ing = [['Jugo de mango', c.w_juice], ['Maltodextrina', c.w_md], ['Material vegetal (' + (plant === 'curcuma' ? 'cúrcuma' : plant) + ')', c.w_plant],
+    ['Proteína de suero', c.w_pv], ['Aceite esencial', c.w_eo], ['Agua añadida', p.w_agua_form]].filter(([, w]) => w > 1e-6);
+  $('yInT').innerHTML = '<thead><tr><th>Ingrediente</th><th class="num">Masa</th><th class="num">%</th></tr></thead><tbody>'
+    + ing.map(([n, w]) => row(n, w)).join('') + row('Total', ing.reduce((a, [, w]) => a + w, 0), null, true) + '</tbody>';
+  const hrs = kg / F;
+  const ideal = xs * (1 + X);
+  $('yNote').textContent = (ok ? `Con el caudal de alimentación del panel (${nf(pw.mdot_feed, 2)} kg/h) el lote tarda unas ${hrs >= 1 ? nf(hrs, 1) + ' h' : nf(hrs * 60, 0) + ' min'} en secarse. ` : '')
+    + `Sin pérdidas se obtendría como máximo ${nf(100 * ideal, 1)} % de la mezcla en polvo. Rendimiento sobre sólidos = eficiencia del ciclón (${nf(100 * S.op.eta_cyclone, 0)} %) × (1 − pérdida en pared ${nf(100 * pw.loss_wall, 1)} %); `
+    + `la pérdida en pared parte de una base fija y crece cuando la partícula pasa por la zona pegajosa con Tp − Tg por encima de ${nf(S.op.sticky_threshold, 0)} °C (en esta simulación, ${nf(pw.sticky_margin_chamber, 0)} °C). Es un valor teórico: en el equipo real puede ser menor por pérdidas que el modelo no incluye (arranque, purga, polvo en ductos).`;
+}
+
 /* ---------------- lienzos ---------------- */
 function setup(id) {
   const cv = $(id), ctx = cv.getContext('2d');
@@ -116,6 +173,21 @@ function label(ctx, txt, x, y, align, color) {
   ctx.font = FONT(13); ctx.textAlign = align || 'left'; ctx.textBaseline = 'middle';
   ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(11,9,7,.85)'; ctx.strokeText(txt, x, y);
   ctx.fillStyle = color || '#f6ead8'; ctx.fillText(txt, x, y);
+}
+
+// Rótulo de datos dentro de una vasija: placa translúcida con título y valores
+function badge(ctx, lines, x, y, small) {
+  const fs = small ? [10, 12.5, 10] : [11, 15, 11];
+  const fonts = lines.map((l, i) => (i === 1 ? '700 ' : '600 ') + fs[Math.min(i, 2)] + 'px "Segoe UI", system-ui, sans-serif');
+  let w = 0; lines.forEach((l, i) => { ctx.font = fonts[i]; w = Math.max(w, ctx.measureText(l).width); });
+  const lh = lines.map((l, i) => fs[Math.min(i, 2)] + 4), h = lh.reduce((a, b) => a + b, 0) + 8, bw = w + 14;
+  ctx.save();
+  rrect(ctx, x - bw / 2, y - h / 2, bw, h, 6); ctx.fillStyle = 'rgba(14,10,6,.72)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,211,107,.85)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let yy = y - h / 2 + 4;
+  lines.forEach((l, i) => { ctx.font = fonts[i]; ctx.fillStyle = i === 0 ? '#ffd36b' : i === 1 ? '#fff7e6' : '#e6d6bd'; ctx.fillText(l, x, yy + lh[i] / 2); yy += lh[i]; });
+  ctx.restore();
 }
 
 /* ===== Vista A: línea de proceso completa (escena virtual 1200 × 520) ===== */
@@ -329,7 +401,7 @@ function drawA(dt, now, cur) {
   glassBox(ctx, J.x, J.y, J.w, J.h);
   ctx.fillStyle = steelV(ctx, J.y - 16, J.y); rrect(ctx, J.x - 4, J.y - 16, J.w + 8, 16, 3); ctx.fill();
   // cono de la lupa
-  const LX = 1032, LY = 168, LR = 104, sx = LX, sy = J.y + J.h - jh + 18;
+  const LX = 1032, LY = 168, LR = 104, sx = J.x + J.w - 14, sy = J.y + J.h - jh + 12;
   ctx.fillStyle = 'rgba(255,170,40,.16)'; ctx.beginPath(); ctx.moveTo(sx - 4, sy); ctx.lineTo(LX - LR * 0.62, LY + LR * 0.78); ctx.lineTo(LX + LR * 0.62, LY + LR * 0.78); ctx.lineTo(sx + 4, sy); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#ffa41b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, 6.3); ctx.stroke();
   lupa(ctx, LX, LY, LR, now);
@@ -338,7 +410,7 @@ function drawA(dt, now, cur) {
   /* --- rótulos (tamaño fijo en pantalla) --- */
   const small = s < 0.62, Ls = (t, x, y, al, c) => { const [X, Y] = P2(x, y); label(ctx, t, X, Y, al, c); };
   Ls(small ? 'Jugo' : 'Jugo de mango', 71, 230, 'center');
-  Ls('Maltodextrina', 200, 58, 'center');
+  if (!(Y && isFinite(Y.out))) Ls('Maltodextrina', 200, 58, 'center');
   Ls(small ? 'Mezcla' : 'Mezcla y homogeneización', 270, 494, 'center');
   Ls(small ? 'Bomba' : 'Bomba de alimentación', 408, 512, 'center');
   Ls(small ? `Aire ${nf(S.p.T_air - K0, 0)} °C` : `Aire caliente ${nf(S.p.T_air - K0, 0)} °C`, 768, small ? 62 : 40, 'left', '#ff9a8a');
@@ -346,6 +418,13 @@ function drawA(dt, now, cur) {
   Ls(small ? 'Ciclón' : 'Separador ciclónico', 846, 494, 'center');
   Ls(small ? 'Aire húmedo' : 'Aire húmedo (vapor de agua)', 846, 12, 'center', '#9cc8ff');
   Ls(small ? 'Polvo' : 'Polvo microencapsulado', 1032, 494, 'center');
+  if (Y && isFinite(Y.out)) {
+    const Bd = (lines, x, y) => { const [X, Yy] = P2(x, y); badge(ctx, lines, X, Yy, small); };
+    Bd(['Jugo', fmtM(Y.jugo)], 71, 335);
+    Bd(['Maltodextrina', fmtM(Y.md)], 200, 124);
+    Bd(small ? ['Entra', fmtM(Y.in)] : ['Entra · mezcla', fmtM(Y.in), fmtM(Y.sol) + ' sólidos'], 270, 300);
+    Bd(small ? ['Sale', fmtM(Y.out), nf(Y.pct, 1) + ' %'] : ['Sale · polvo', fmtM(Y.out), 'Rendimiento ' + nf(Y.pct, 1) + ' %'], 1032, 392);
+  }
   if (!small) Ls('Gota seguida', TP.x + 14, TP.y, 'left', '#ffc46b');
   if (!small) Ls('Partícula: matriz de maltodextrina', LX, LY + LR + 14, 'center');
 }
@@ -580,7 +659,11 @@ function renderSEM() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, h, W, barH);
   const sbUm = Dm > 60 ? 100 : 50; ctx.fillStyle = '#fff'; ctx.fillRect(W - 16 - sbUm * px, h + 12, sbUm * px, 4);
   ctx.font = FONT(13); ctx.textBaseline = 'middle'; ctx.textAlign = 'right'; ctx.fillText(`${sbUm} µm`, W - 24 - sbUm * px, h + 15);
-  ctx.textAlign = 'left'; ctx.fillText(W < 520 ? `SEM simulado · 10 kV` : `SEM simulado · 10 kV · campo ≈ ${nf(fieldUm, 0)} µm · mediana ${nf(Dm, 0)} µm`, 12, h + 15);
+  ctx.textAlign = 'left';
+  // el texto se acorta hasta que no tropieza con la barra de escala
+  const room = W - 40 - sbUm * px - ctx.measureText(`${sbUm} µm`).width - 12;
+  const info = [`SEM simulado · 10 kV · campo ≈ ${nf(fieldUm, 0)} µm · mediana ${nf(Dm, 0)} µm`, `SEM simulado · mediana ${nf(Dm, 0)} µm`, 'SEM simulado'].find((t) => ctx.measureText(t).width <= room) || '';
+  ctx.fillText(info, 12, h + 15);
   semCanvas = off;
   $('semTag').textContent = `Maltodextrina ${nf(S.p.w_md * 100, 1)} % · aire ${nf(S.p.T_air - K0, 0)} °C`;
 }
@@ -615,7 +698,7 @@ let prog = 0, hold = 0, playing = true, last = performance.now(), simT = 0;
 const DUR = 14, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (reduce) { playing = false; prog = 1; }
 function hud(cur) {
-  $('kT').textContent = nf(cur.t, 3) + ' s'; $('kTp').textContent = nf(cur.Tp, 0) + ' °C'; $('kX').textContent = nf(cur.X, 2);
+  $('kT').textContent = nf(Math.max(0, cur.t), 3) + ' s'; $('kTp').textContent = nf(cur.Tp, 0) + ' °C'; $('kX').textContent = nf(cur.X, 2);
   $('kD').textContent = nf(cur.D, 1) + ' µm'; $('kAw').textContent = nf(cur.aw, 2); $('kTa').textContent = nf(cur.Ta, 0) + ' °C';
   $('kQ').textContent = nf(cur.Q * 1e3, 2) + ' mW'; $('kW').textContent = nf(100 * (1 - clamp(cur.water, 0, 1)), 0) + ' %';
   let ph = S.phases.find((q) => cur.t <= q.b) || S.phases[S.phases.length - 1];
@@ -657,7 +740,9 @@ function setActive(v) {
   active = v;
   if (v && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
 }
-function setPlant(name) { plant = name; setColors(); if (S) { writeResults(); C.dirty = true; } }
+function setPlant(name) { plant = name; setColors(); if (S) { writeResults(); writeYield(); C.dirty = true; } }
+$('qty').addEventListener('input', writeYield);
+$('unit').addEventListener('change', writeYield);
 buildDrop(); setPlay(playing);
 return { update, setActive, setPlant };
 })();

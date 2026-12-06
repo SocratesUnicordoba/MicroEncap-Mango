@@ -491,4 +491,29 @@ body.ev-open, body.id-open { overflow: hidden; }
 .rd-small { font-size: 12.5px; }
 @media (max-width: 1100px) { .rd-views { grid-template-columns: minmax(0, 1fr); } .rd-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .rd-notes { grid-template-columns: minmax(0, 1fr); } .rd-b { height: 400px; } .rd-c { height: 320px; } .rd-kpis b { font-size: 18px; } .rd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Rendimiento teórico del lote (v1.1) */
+.rd-yield h3 { margin: 0 0 4px; }
+.rd-yhead { display: flex; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; align-items: flex-end; }
+.rd-yhead > div:first-child { flex: 1 1 380px; }
+.rd-yhead p { margin: 0; }
+.rd-yin label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.rd-yin > div { display: flex; }
+.rd-yin input { font: inherit; font-size: 18px; font-weight: 700; width: 130px; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; background: #fff; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rd-yin select { font: inherit; min-height: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: 0 8px 8px 0; background: #f6f3ee; color: var(--ink); }
+.rd-ybig { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin: 16px 0 12px; }
+.rd-ybig > div { background: var(--panel); padding: 12px 14px; }
+.rd-ybig span { display: block; font-size: 12.5px; color: var(--muted); }
+.rd-ybig b { display: block; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; margin: 2px 0; }
+.rd-ybig small { display: block; font-size: 12px; color: var(--muted); }
+.rd-ybig .rd-yarrow { display: flex; align-items: center; font-size: 22px; color: var(--muted); padding: 0 10px; }
+.rd-ybig .rd-ykey b { color: var(--accent-d); }
+.rd-ybar { display: flex; height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(0,0,0,.12); }
+.rd-ybar div { display: flex; align-items: center; justify-content: center; min-width: 2px; transition: flex-grow .4s ease; font-size: 12.5px; font-weight: 600; color: #1a120a; overflow: hidden; white-space: nowrap; }
+.rd-ycols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; margin-top: 14px; }
+.rd-ycols h4 { margin: 0 0 6px; font-size: 14px; }
+.rd-ycols td i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.2); }
+.rd-ycols .rd-ytot td { font-weight: 700; border-top: 2px solid var(--line); }
+#rdyNote { margin: 12px 0 0; }
+@media (max-width: 1100px) { .rd-ybig { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .rd-ybig .rd-ykey { grid-column: 1 / 3; } }
+@media (max-width: 760px) { .rd-ycols { grid-template-columns: minmax(0, 1fr); } .rd-ybig { grid-template-columns: minmax(0, 1fr); } .rd-ybig .rd-yarrow { display: none; } .rd-ybig .rd-ykey { grid-column: auto; } .rd-ybig b { font-size: 21px; } }
 @media print { .rd-ctl, #rdscrub { display: none !important; } }

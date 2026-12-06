@@ -15,7 +15,8 @@ Es la versión web del modelo integrado de partícula única v7.4, escrito origi
   - la gota representativa al microscopio: encogimiento, formación de la pared de maltodextrina, arrugas y vista en corte;
   - calor que entra a la gota (Q = h·A·(T aire − T gota)), vapor de agua que sale, velocidad gota–aire y Re, diámetro con calibre, agua que queda en la gota y reparto del calor entre evaporar y calentar;
   - polvo final como se vería en un microscopio electrónico de barrido (SEM simulado);
-  - línea de tiempo con las fases del secado, reproducción, pausa y velocidad.
+  - línea de tiempo con las fases del secado, reproducción, pausa y velocidad;
+  - rendimiento teórico del lote: con una cantidad inicial de mezcla (kg, g o L) calcula el polvo que sale, el rendimiento sobre sólidos y sobre la mezcla, a dónde va cada kilogramo (agua evaporada, pared de la cámara, escape del ciclón, polvo) y cuánto pesar de cada ingrediente; las masas de entrada y salida se ven dentro del vaso de jugo, la tolva de maltodextrina, el tanque de mezcla y el frasco de polvo.
 - La versión del programa que aparece en el reporte y en el .csv de la evaluación pasa a 1.1.
 
 ## Autores
@@ -112,4 +113,4 @@ Ningún dato sale del navegador, tampoco en la versión en línea: GitHub Pages 
 
 ## Documentación
 
-La documentación técnica y el manual de usuario están en `MicroEncap_Mango_v1.0_Documentacion.docx` (y su versión PDF). Corresponden a la versión 1.0 y todavía no describen la pestaña «Simulación visual».
+La documentación técnica y el manual de usuario están en `MicroEncap_Mango_v1.1_Documentacion.docx` (y su versión PDF). Incluyen el subsistema `render.js` (sección 6.13) y el capítulo 9 del manual, «Simulación visual».
